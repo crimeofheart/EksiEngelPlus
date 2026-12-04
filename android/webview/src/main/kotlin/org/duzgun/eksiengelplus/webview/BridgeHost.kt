@@ -106,6 +106,8 @@ class BridgeHost(
     private val onCopy: (text: String, label: String) -> Unit = { _, _ -> },
     /** Where a swipe is heading, so the host can cover the load with something. */
     private val onNavigating: (label: String, topPx: Int, leftPx: Int) -> Unit = { _, _, _ -> },
+    /** The page's reading offset, so a recreation can put it back. */
+    private val onScroll: (y: Int) -> Unit = {},
     private val onLog: (String) -> Unit = {},
 ) {
     companion object {
@@ -220,6 +222,17 @@ class BridgeHost(
         if (url.isNotBlank()) onShare(url, title)
     }
 
+    /** A one-field payload; zero is a legitimate position and is reported too. */
+    private fun scrollFrom(raw: String) {
+        val obj = runCatching {
+            BridgeJson.parseToJsonElement(raw) as? kotlinx.serialization.json.JsonObject
+        }.getOrNull() ?: return
+        val payload = obj["payload"] as? kotlinx.serialization.json.JsonObject ?: return
+        val y = (payload["y"] as? kotlinx.serialization.json.JsonPrimitive)
+            ?.content?.toIntOrNull() ?: return
+        onScroll(y)
+    }
+
     /** Same shape as the share payload, and parsed the same way, for the same reason. */
     private fun copyFrom(raw: String) {
         val obj = runCatching {
@@ -246,6 +259,7 @@ class BridgeHost(
             "share" -> shareFrom(body)
             "copy" -> copyFrom(body)
             "navigating" -> navigatingFrom(body)
+            "scroll" -> scrollFrom(body)
 
             "log" -> onLog("page: ${envelope.payload}")
         }

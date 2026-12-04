@@ -1863,6 +1863,19 @@
   function saveScrollNow() {
     if (scrollSaveTimer) { clearTimeout(scrollSaveTimer); scrollSaveTimer = null; }
     rememberScroll(scrollCurrentKey, window.pageYOffset || 0);
+    reportScroll();
+  }
+
+  /**
+   * Tells the host where the page is.
+   *
+   * The WebView's own scroll offset is not exposed to View.getScrollY(), so a
+   * recreation that only has the address would put the user back at the top.
+   * Debounced with the storage write so this costs one message per pause in
+   * scrolling, not one per frame.
+   */
+  function reportScroll() {
+    send("scroll", { y: Math.round(window.pageYOffset || 0) });
   }
 
   function stopRestoringScroll() {
@@ -1932,8 +1945,13 @@
     scrollSaveTimer = setTimeout(function () {
       scrollSaveTimer = null;
       rememberScroll(scrollCurrentKey, window.pageYOffset || 0);
+      reportScroll();
     }, SCROLL_SAVE_DEBOUNCE_MS);
   }, { passive: true });
+
+  // A fresh document starts at the top (or at the site's anchor), so the host
+  // must not keep the offset of the page being left for the one arriving.
+  window.addEventListener("load", reportScroll, { passive: true });
 
   // The last scroll before a document load may still be inside the debounce.
   window.addEventListener("pagehide", saveScrollNow);

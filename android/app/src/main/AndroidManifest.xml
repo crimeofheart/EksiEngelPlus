@@ -57,9 +57,11 @@
              not needed: kapat finishes the whole task. -->
         <activity android:name=".gate.GateActivity"
             android:exported="false"
-            android:launchMode="singleTop" />
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" />
 
-        <activity android:name=".BrowserActivity" android:exported="true">
+        <activity android:name=".BrowserActivity" android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

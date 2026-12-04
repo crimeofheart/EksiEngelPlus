@@ -4,14 +4,17 @@
         <activity
             android:name="org.duzgun.eksiengelplus.feature.settings.SettingsActivity"
             android:exported="false"
-            android:label="@string/settings_title"/>
+            android:label="@string/settings_title"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"/>
         <activity
             android:name="org.duzgun.eksiengelplus.feature.settings.HelpActivity"
             android:exported="false"
-            android:label="@string/help_title"/>
+            android:label="@string/help_title"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"/>
         <activity
             android:name="org.duzgun.eksiengelplus.feature.settings.ReleaseNotesActivity"
             android:exported="false"
-            android:label="@string/notes_title"/>
+            android:label="@string/notes_title"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"/>
     </application>
 </manifest>

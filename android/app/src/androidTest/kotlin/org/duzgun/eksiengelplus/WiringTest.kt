@@ -99,6 +99,40 @@ class WiringTest {
     private enum class Kind { RECEIVER, ACTIVITY }
 
     /**
+     * Rotation must not throw a screen away.
+     *
+     * Every one of these screens either holds a WebView whose page and history
+     * only exist as long as the instance does, or keeps what the user typed and
+     * where they had scrolled in its own views. `configChanges` is the one
+     * mechanism that covers all of them, and a new screen added without it would
+     * silently reset that screen on rotation. The declaration is checked on the
+     * merged manifest, so a module's own manifest counts.
+     */
+    @Test fun everyScreenSurvivesARotationWithoutRecreating() {
+        val screens = listOf(
+            "org.duzgun.eksiengelplus.BrowserActivity",
+            "org.duzgun.eksiengelplus.gate.GateActivity",
+            "org.duzgun.eksiengelplus.feature.lists.ListsActivity",
+            "org.duzgun.eksiengelplus.feature.lists.OperationsActivity",
+            "org.duzgun.eksiengelplus.feature.lists.AuthorListActivity",
+            "org.duzgun.eksiengelplus.feature.settings.SettingsActivity",
+            "org.duzgun.eksiengelplus.feature.settings.HelpActivity",
+            "org.duzgun.eksiengelplus.feature.settings.ReleaseNotesActivity",
+        )
+        val required = android.content.pm.ActivityInfo.CONFIG_ORIENTATION or
+            android.content.pm.ActivityInfo.CONFIG_SCREEN_SIZE or
+            android.content.pm.ActivityInfo.CONFIG_SCREEN_LAYOUT or
+            android.content.pm.ActivityInfo.CONFIG_SMALLEST_SCREEN_SIZE
+
+        for (name in screens) {
+            val info = context.packageManager.getActivityInfo(ComponentName(context, name), 0)
+            assertWithMessage("$name is recreated on rotation")
+                .that(info.configChanges and required)
+                .isEqualTo(required)
+        }
+    }
+
+    /**
      * The permissions the foreground service and its notification need.
      *
      * Undeclared, setForeground throws and a run dies before its first action.

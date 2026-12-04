@@ -13,6 +13,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.appcompat.app.AppCompatActivity
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import org.duzgun.eksiengelplus.ui.VerticalSwipeRefreshLayout
 import org.duzgun.eksiengelplus.ui.fitContentInsideSystemBars
 import org.duzgun.eksiengelplus.ui.onPullToRefresh
 import androidx.lifecycle.lifecycleScope
@@ -144,6 +145,24 @@ class BrowserActivity : AppCompatActivity() {
     /** False once the WebView has been destroyed; nothing may be pushed into it after. */
     private var webAlive = true
 
+    /**
+     * Where the page was when a recreating configuration change happened.
+     *
+     * Rotation does not recreate this screen (the manifest handles it), so this
+     * is for the changes that still do: a day/night switch, a font-size change,
+     * a density change, and a process death followed by the task being restored.
+     * Such a recreation cannot keep the WebView, because the activity it was
+     * built against is gone, so the page is loaded again from the same address
+     * and put back at the same offset. Never used for rotation.
+     */
+    private var restoreScrollY: Int? = null
+
+    /** The page the offset in [restoreScrollY] belongs to. */
+    private var restoreScrollUrl: String? = null
+
+    /** Latest reading offset the page reported; see [BridgeHost]'s `scroll` message. */
+    @Volatile private var lastScrollY = 0
+
 
     /**
      * A WebView does not go away with its Activity.
@@ -165,6 +184,32 @@ class BrowserActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    /**
+     * The address and reading offset, for the recreations that still happen.
+     *
+     * `WebView.url` carries in-page pagination (`/?p=3` via `pushState`) as well
+     * as document loads, and the offset is the page's own reported scroll
+     * ([lastScrollY]), because a WebView's `View.getScrollY()` is always 0.
+     * Saved state is also what a process death restores from, which is why the
+     * same fields cover opening the app again from recents.
+     */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (::web.isInitialized) {
+            val webStateBytes = BrowserSavedState.write(web, outState, lastScrollY)
+            // A long session must not grow this Bundle past what Binder carries;
+            // BrowserSavedState drops the history above its cap. The log is the
+            // measurement used by the long-session verification.
+            if (BuildConfig.DEBUG) {
+                android.util.Log.d(
+                    "BrowserSavedState",
+                    "webStateBytes=$webStateBytes contributionBytes=" +
+                        BrowserSavedState.parcelSize(outState),
+                )
+            }
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         intent.data?.toString()?.takeIf { it.startsWith("http") }?.let { web.loadUrl(it) }
@@ -172,6 +217,14 @@ class BrowserActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Debug builds only: lets `adb forward` + CDP read the page in a process
+        // that has stopped answering swipes. No effect on release builds.
+        if (BuildConfig.DEBUG) {
+            WebView.setWebContentsDebuggingEnabled(true)
+            VerticalSwipeRefreshLayout.debugLogging = true
+        }
+        restoreScrollY = savedInstanceState?.getInt(BrowserSavedState.KEY_SCROLL_Y)?.takeIf { it > 0 }
+        restoreScrollUrl = savedInstanceState?.getString(BrowserSavedState.KEY_URL)
         setContentView(R.layout.activity_browser)
         fitContentInsideSystemBars()
         web = findViewById(R.id.web)
@@ -203,6 +256,7 @@ class BrowserActivity : AppCompatActivity() {
             onShare = ::share,
             onCopy = ::copy,
             onNavigating = ::coverLoad,
+            onScroll = { y -> lastScrollY = y },
         )
 
         web.webViewClient = EksiWebViewClient(
@@ -218,6 +272,18 @@ class BrowserActivity : AppCompatActivity() {
                 bridge.pendingFallbackScript?.let { web.evaluateJavascript(it, null) }
                 loadingCover.visibility = View.GONE
                 webRefresh.isRefreshing = false
+                restoreScrollY?.let { y ->
+                    // Only the saved page gets the offset; a redirect or an error
+                    // page finishing first must not consume it. Either way it is
+                    // not offered to a later page: the user has moved on.
+                    restoreScrollY = null
+                    if (BrowserSavedState.offsetApplies(restoreScrollUrl, url)) {
+                        // The WebView's content is scrolled by the page, not by
+                        // the view, so this has to go through JavaScript.
+                        applyReadingOffset(y)
+                        web.postDelayed({ applyReadingOffset(y) }, 500)
+                    }
+                }
             },
         )
 
@@ -271,7 +337,12 @@ class BrowserActivity : AppCompatActivity() {
                 if (!loaded) {
                     loaded = true
                     bridge.install(web, configJson = json, iconDataUri = ICON_DATA_URI)
-                    web.loadUrl(requested ?: base)
+                    // A recreation carries the address the page had, so a theme or
+                    // font change does not drop the user on the home page, and
+                    // keeps the back/forward list rather than only the current
+                    // page. The requested URL is only for a fresh launch or a
+                    // VIEW intent.
+                    BrowserSavedState.restore(web, savedInstanceState, requested, base)
                 } else {
                     bridge.updateConfig(web, configJson = json, iconDataUri = ICON_DATA_URI)
                 }
@@ -292,6 +363,17 @@ class BrowserActivity : AppCompatActivity() {
         val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED
         if (!granted) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    /**
+     * Applies [y] only while this WebView is alive.
+     *
+     * The second attempt is delayed by half a second so rows that arrive after
+     * `onPageFinished` have raised the document's height; the activity can be
+     * destroyed inside that window, and pushing into a destroyed WebView throws.
+     */
+    private fun applyReadingOffset(y: Int) {
+        if (webAlive) web.evaluateJavascript("window.scrollTo(0, $y)", null)
     }
 
     /**

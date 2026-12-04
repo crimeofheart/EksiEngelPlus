@@ -13,13 +13,15 @@
         <activity
             android:name=".ListsActivity"
             android:exported="false"
-            android:label="@string/lists_title"/>
+            android:label="@string/lists_title"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"/>
 
         <activity
             android:name=".OperationsActivity"
             android:exported="false"
             android:launchMode="singleTop"
-            android:label="@string/ops_title">
+            android:label="@string/ops_title"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize">
             <intent-filter>
                 <action android:name="org.duzgun.eksiengelplus.SHOW_OPERATIONS"/>
                 <category android:name="android.intent.category.DEFAULT"/>
@@ -29,7 +31,8 @@
         <activity
             android:name=".AuthorListActivity"
             android:exported="false"
-            android:label="@string/author_list_title"/>
+            android:label="@string/author_list_title"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"/>
     </application>
 
 </manifest>

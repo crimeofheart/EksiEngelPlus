@@ -1151,9 +1151,113 @@
     ".mobile-app-banner",
     "#app-banner",
     ".smart-app-banner",
+    "#app-suggestion-container",
+    "#app-suggestion-choices",
     "[class*=app-promo]",
     "[class*=appPromo]"
   ];
+
+  /**
+   * Ekşi's "use our app" interstitial does more than cover the page: it puts
+   * `overflow-y: hidden` on <html> through the `.scroll-lock` class. Hiding the
+   * container without releasing that class leaves a page that looks completely
+   * normal and cannot be scrolled at all, on touch, because the WebView then
+   * reports it is at the top -- a downward drag raises the pull-to-refresh
+   * spinner halfway down an article. Observed on a fresh install as the
+   * "main screen is frozen, you cannot scroll past the visible screen" report;
+   * it lasts until the process is restarted, since nothing re-checks the class.
+   */
+  var APP_SUGGESTION_ID = "app-suggestion-container";
+  var APP_SUGGESTION_CLOSE_ID = "close-app-suggestion";
+  var OVERLAY_SCAN_SELECTOR = "body > div, body > section, body > aside, .lightbox";
+
+  function hasVisiblePageOverlay() {
+    var nodes;
+    try { nodes = document.querySelectorAll(OVERLAY_SCAN_SELECTOR); } catch (e) { return true; }
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var cs;
+      try { cs = window.getComputedStyle(el); } catch (e) { continue; }
+      if (cs.display === "none" || cs.visibility === "hidden") continue;
+      if (cs.position !== "fixed" && cs.position !== "sticky") continue;
+      if (parseInt(cs.zIndex, 10) < 100) continue;
+      var rect = el.getBoundingClientRect();
+      if (rect.height < window.innerHeight * 0.5) continue;
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Only a lock this app caused may be released.
+   *
+   * `scroll-lock` is the site's own class: today only the app interstitial uses
+   * it (the site bundle adds it in `i()` next to `#app-suggestion-container` and
+   * removes it in the close handlers), but it is the site's to add for anything
+   * else, and a lock the app strips while a dialog is about to appear would let
+   * the page scroll behind that dialog. So the release waits for the app to have
+   * hidden the interstitial (`promoDismissedAt`), gives the site a beat to lay
+   * out whatever the lock was for, and only then checks that nothing covers the
+   * page. A class change the app did not cause is never enough on its own.
+   */
+  var promoDismissedAt = 0;
+  var SCROLL_LOCK_SETTLE_MS = 300;
+  var SCROLL_LOCK_RELEASE_WINDOW_MS = 3000;
+  /**
+   * One dismissal per document.
+   *
+   * Without this, the hidden container re-armed `promoDismissedAt` on every
+   * scan -- the selector pass leaves its inline `display: none` behind, so the
+   * "already hidden" branch below fired again and again. A lock the site raised
+   * later in the same page would then have been released on the strength of a
+   * dismissal that had already been spent.
+   */
+  var suggestionHandled = false;
+
+  function releaseOrphanedScrollLock() {
+    var html = document.documentElement;
+    if (!html || !html.classList || !html.classList.contains("scroll-lock")) return;
+    // While the document is still parsing, an overlay that the lock belongs to
+    // may not exist yet: acting now would strip a lock a dialog is about to need.
+    if (document.readyState === "loading") return;
+    if (!promoDismissedAt) return;
+    var age = Date.now() - promoDismissedAt;
+    if (age < SCROLL_LOCK_SETTLE_MS) return;
+    // One release per dismissal: a lock the site adds later in the same page is
+    // the site's own again, however recently we hid the interstitial.
+    if (age > SCROLL_LOCK_RELEASE_WINDOW_MS) { promoDismissedAt = 0; return; }
+    if (hasVisiblePageOverlay()) return;
+    html.classList.remove("scroll-lock");
+    if (html.style && html.style.overflowY === "hidden") html.style.overflowY = "";
+    promoDismissedAt = 0;
+  }
+
+  /** Dismiss the interstitial through the site's own close path when possible. */
+  function dismissAppSuggestion() {
+    if (suggestionHandled) return;
+    var box = document.getElementById(APP_SUGGESTION_ID);
+    if (!box) return;
+    if (window.getComputedStyle(box).display !== "none") {
+      var close = document.getElementById(APP_SUGGESTION_CLOSE_ID);
+      if (close) {
+        try { close.click(); } catch (e) { /* fall through to hiding it below */ }
+      }
+      if (window.getComputedStyle(box).display !== "none") box.style.display = "none";
+      suggestionHandled = true;
+      promoDismissedAt = Date.now();
+    } else if (box.style.display === "none" &&
+        document.documentElement.classList.contains("scroll-lock")) {
+      // An earlier pass hid it through APP_PROMO_SELECTORS; the lock it left is
+      // still the app's to release. Only a lock that is actually there is worth
+      // the one dismissal, so a container the site hid by itself does not spend
+      // it before the lock (or the interstitial) appears.
+      suggestionHandled = true;
+      promoDismissedAt = Date.now();
+    }
+    if (promoDismissedAt) {
+      window.setTimeout(releaseOrphanedScrollLock, SCROLL_LOCK_SETTLE_MS + 50);
+    }
+  }
 
   function looksLikeAppPromo(el) {
     var text = (el.textContent || "").toLowerCase();
@@ -1201,6 +1305,8 @@
       if (pos !== "fixed" && pos !== "sticky") continue;
       if (looksLikeAppPromo(el)) el.style.display = "none";
     }
+
+    dismissAppSuggestion();
   }
 
   /** Premium badge hiding, script.js:107-178. */
@@ -1764,6 +1870,17 @@
   });
 
   /**
+   * The page's own scroll lock is a class on <html>, toggled by a script, so no
+   * childList mutation reports it. Watching that one attribute is cheap (it is
+   * not a subtree watch) and is what keeps a lock from outliving the element
+   * that justified it.
+   */
+  new MutationObserver(schedule).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"]
+  });
+
+  /**
    * Forgets which elements have been promo-checked.
    *
    * Checking each element once is what made the scan cheap, but it means an
@@ -1952,6 +2069,19 @@
   // A fresh document starts at the top (or at the site's anchor), so the host
   // must not keep the offset of the page being left for the one arriving.
   window.addEventListener("load", reportScroll, { passive: true });
+
+  // The site raises this interstitial from its own timer, and on a live load it
+  // appeared without a mutation this page's observer ever saw (no candidate was
+  // even marked), so the scan alone cannot be trusted to reach it. A bounded poll
+  // over the first page load covers that; it costs nothing and stops on its own.
+  if (CONFIG.hideAppPromo !== false) {
+    var suggestionTries = 0;
+    var suggestionTimer = window.setInterval(function () {
+      suggestionTries++;
+      dismissAppSuggestion();
+      if (suggestionTries >= 40) window.clearInterval(suggestionTimer);
+    }, 500);
+  }
 
   // The last scroll before a document load may still be inside the debounce.
   window.addEventListener("pagehide", saveScrollNow);

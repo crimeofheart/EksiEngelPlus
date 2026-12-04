@@ -19,6 +19,13 @@
 // the other got the fix -- that is the same release note, and hiding it would
 // make the two clients look like they had diverged.
 export const releaseNotes = {
+  "0.6.6": {
+    app: [
+      "Telefonu yan çevirdiğinizde, temayı ya da yazı boyutunu değiştirdiğinizde veya uygulama arka planda kapatılıp yeniden açıldığında okuduğunuz başlık, sayfa ve entry yerinde kalıyor; geri tuşu da geçmişi koruyor.",
+      "Ana sayfanın bazen kaydırılamaz hâlde donması düzeltildi: Ekşi Sözlük'ün \"uygulamada devam et\" kutusu artık arkasında kilitli bir sayfa bırakmıyor."
+    ],
+    extension: []
+  },
   "0.6.5": {
     date: "2026-11-22",
     app: [

@@ -45,6 +45,13 @@ object ReleaseNotes {
     )
 
     private val notes: Map<String, VersionNotes> = mapOf(
+        "0.6.6" to VersionNotes(
+            app = listOf(
+                "Telefonu yan çevirdiğinizde, temayı ya da yazı boyutunu değiştirdiğinizde veya uygulama arka planda kapatılıp yeniden açıldığında okuduğunuz başlık, sayfa ve entry yerinde kalıyor; geri tuşu da geçmişi koruyor.",
+                "Ana sayfanın bazen kaydırılamaz hâlde donması düzeltildi: Ekşi Sözlük'ün \"uygulamada devam et\" kutusu artık arkasında kilitli bir sayfa bırakmıyor.",
+            ),
+            extension = emptyList(),
+        ),
         "0.6.5" to VersionNotes(
             app = listOf(
                 "Hatalı bir sürüm bulunduğunda uygulama artık güncellenmesi gerektiğini söyleyebiliyor: güncellenene kadar yeni işlem başlatılmıyor, \"güncelle\" en son sürümü indirip kuruyor (Google Play'den kurulduysa Play üzerinden güncelleniyor).",

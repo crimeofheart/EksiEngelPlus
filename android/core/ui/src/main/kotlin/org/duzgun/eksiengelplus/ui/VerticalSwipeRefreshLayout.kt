@@ -2,6 +2,7 @@ package org.duzgun.eksiengelplus.ui
 
 import android.content.Context
 import android.util.AttributeSet
+import android.util.Log
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -33,6 +34,15 @@ class VerticalSwipeRefreshLayout @JvmOverloads constructor(
     attrs: AttributeSet? = null,
 ) : SwipeRefreshLayout(context, attrs) {
 
+    companion object {
+        /**
+         * Debug-only tracing of the interception decision, for measuring a page
+         * that has stopped answering swipes. Off unless a screen turns it on.
+         */
+        @Volatile
+        var debugLogging = false
+    }
+
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
 
     private var downX = 0f
@@ -63,6 +73,15 @@ class VerticalSwipeRefreshLayout @JvmOverloads constructor(
 
         // super still sees every ACTION_DOWN, which is what resets its own drag
         // state, so refusing the moves of one gesture cannot strand the next.
-        return !horizontal && super.onInterceptTouchEvent(ev)
+        val intercepted = !horizontal && super.onInterceptTouchEvent(ev)
+        if (debugLogging) {
+            Log.d(
+                "SwipeRefreshGate",
+                "intercept a=${ev.actionMasked} y=${ev.y.toInt()} horizontal=$horizontal " +
+                    "childCanScrollUp=${canChildScrollUp()} intercepted=$intercepted " +
+                    "isRefreshing=$isRefreshing",
+            )
+        }
+        return intercepted
     }
 }

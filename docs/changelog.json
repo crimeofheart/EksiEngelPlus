@@ -2,6 +2,16 @@
   {
     "name": "",
     "notes": [
+      "[Eklenti] Bu sürümde değişiklik yok.",
+      "[Uygulama] Telefonu yan çevirdiğinizde, temayı ya da yazı boyutunu değiştirdiğinizde veya uygulama arka planda kapatılıp yeniden açıldığında okuduğunuz başlık, sayfa ve entry yerinde kalıyor; geri tuşu da geçmişi koruyor.",
+      "[Uygulama] Ana sayfanın bazen kaydırılamaz hâlde donması düzeltildi: Ekşi Sözlük'ün \"uygulamada devam et\" kutusu artık arkasında kilitli bir sayfa bırakmıyor."
+    ],
+    "pub_date": "2026-12-04",
+    "version": "0.6.6"
+  },
+  {
+    "name": "",
+    "notes": [
       "[Eklenti] Hatalı bir sürüm bulunduğunda eklenti artık güncellenmesi gerektiğini söyleyebiliyor: güncellenene kadar yeni işlem başlatılmıyor, eklenti menüsündeki \"Güncelle\" düğmesi güncellemeyi başlatıyor.",
       "[Uygulama] Hatalı bir sürüm bulunduğunda uygulama artık güncellenmesi gerektiğini söyleyebiliyor: güncellenene kadar yeni işlem başlatılmıyor, \"güncelle\" en son sürümü indirip kuruyor (Google Play'den kurulduysa Play üzerinden güncelleniyor).",
       "[Uygulama] Yeni bir sürüm çıktığında uygulama açılırken haber veriyor."

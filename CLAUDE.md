@@ -179,6 +179,7 @@ cd frontend/app
 npm run release -- patch          # bump + commit "chore: release v0.1.3" + tag
 git push origin master --follow-tags
 cd ../.. && tools/build-release.sh --upload-apk
+tools/publish-apks.sh             # signed APK + AAB to the apps share
 ```
 
 **Every artifact is built on this machine, never in CI**, so the upload key never leaves it.
@@ -189,6 +190,15 @@ is the pinned upload certificate (`UPLOAD_CERT`). `--upload-apk` puts the APK on
 `eksiengelplus.duzgun.org/download/` (the website's download link, and the APK's own
 "yeni sürüm var" offer, follow it) and commits the policy record — push that commit.
 `--test` builds the working tree without the checks and never uploads.
+
+`tools/publish-apks.sh` then publishes those same artifacts to the apps share
+(`/mnt/zmbshare/Download2/APKs` by default, or `$EKSIENGELPLUS_APK_DIR`) — never rebuilding:
+it verifies `SHA256SUMS` and the pinned upload certificate first, writes
+`EksiEngelPlus-<version>.apk`, the stable `EksiEngelPlus.apk` and
+`EksiEngelPlus-<version>.aab`, re-checks every copy by SHA-256, and prunes only this app's
+older versioned files (including the legacy lowercase `eksiengelplus-*` names). It leaves
+every other app's files and the browser zips alone (zips are store uploads only).
+`--dry-run` prints the plan, and `bash tools/tests/test-publish-apks.sh` covers it.
 
 The tag still triggers `.github/workflows/release.yml`, which only checks the tag against
 the seven versions and opens a GitHub Release with notes — **no files are attached**, and

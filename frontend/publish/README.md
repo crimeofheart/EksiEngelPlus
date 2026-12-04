@@ -17,17 +17,24 @@ npm run release -- patch          # veya minor / major
 git push origin master --follow-tags
 ```
 
-Tag push edilince `.github/workflows/release.yml` tek bir GitHub Release'e dört dosya
-koyuyor: iki tarayıcı zip'i, AAB ve APK. Zip'leri indirip Chrome Web Store ve
-addons.mozilla.org'a yükle — aynı Firefox zip'i hem masaüstünü hem Firefox for
-Android'i karşılıyor. Play'e gönderim ayrı ve isteğe bağlı: `release.yml`'ı
-`workflow_dispatch` ile `submit_to_play` işaretleyerek çalıştır.
+Tag push edilince `.github/workflows/release.yml` sürüm numarasını doğrulayıp bir GitHub
+Release açıyor; **dosya eklemiyor**. Dosyaları yerelde `tools/build-release.sh --upload-apk`
+üretiyor (`frontend/publish/dist/`: iki tarayıcı zip'i, AAB, APK ve `SHA256SUMS`). Zip'leri
+Chrome Web Store ve addons.mozilla.org'a yükle — aynı Firefox zip'i hem masaüstünü hem
+Firefox for Android'i karşılıyor. Play'e gönderim ayrı ve isteğe bağlı.
 
-Yayından sonraki `prune` işi, **eski sürümlerin dosyalarını siliyor**: dört dosya yalnızca
-en yeni sürümde kalır, geri kalanlar yalnızca kaynak kod taşır ve notları en yeni sürüme
-yönlendirir. Silinen dosya kaybolmuyor — eski bir tag'i `workflow_dispatch` ile yeniden
-çalıştırmak o sürümün dosyalarını yeniden üretiyor. Yani indirmeyi sürüm dondurduktan sonra
-yap, sonraki sürüm çıkınca dosyalar gider.
+İmzalı APK ve AAB'yi uygulamalar paylaşımına da koy:
+
+```bash
+tools/publish-apks.sh             # /mnt/zmbshare/Download2/APKs
+tools/publish-apks.sh <dizin> --dry-run
+```
+
+Araç yeniden derlemez; `SHA256SUMS` ve imza sertifikasını doğrular,
+`EksiEngelPlus-<sürüm>.apk`, `EksiEngelPlus.apk` ve `EksiEngelPlus-<sürüm>.aab` yazar,
+kopyaları SHA-256 ile doğrular ve yalnızca bu uygulamanın eski sürümlü dosyalarını siler.
+Tarayıcı zip'leri kopyalanmaz (yalnızca mağaza yüklemesi). Testi:
+`bash tools/tests/test-publish-apks.sh`.
 
 Zip'leri yayınlamadan yerelde denemek için:
 

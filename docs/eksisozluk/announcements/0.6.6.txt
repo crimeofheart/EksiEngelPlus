@@ -1,0 +1,12 @@
+0.6.6 çıktı. bu sürüm yalnızca android uygulamasıyla ilgili: eklentide bir değişiklik yok.
+
+eklenti:
+[https://chromewebstore.google.com/detail/eksiengelplus/cakplcekfmnpelnchanlpoieoiodepdh chrome]
+[https://addons.mozilla.org/firefox/addon/eksiengelplus firefox] (telefondaki firefox'a da bu linkten kuruluyor)
+android apk: [https://eksiengelplus.duzgun.org/download/eksiengelplus.apk buradan indirin]
+
+android tarafında: telefonu yan çevirdiğinizde, temayı ya da yazı boyutunu değiştirdiğinizde veya uygulama arka planda kapatılıp yeniden açıldığında okuduğunuz başlık, sayfa ve entry yerinde kalıyor; geri tuşu da geçmişi koruyor. listeler, işlem durumu, ayarlar ve yardım ekranlarında kaldığınız yer de korunuyor.
+
+ana sayfanın bazen kaydırılamaz hâlde donması düzeldi: ekşi sözlük'ün "uygulamada devam et" kutusu artık arkasında kilitli bir sayfa bırakmıyor. kutu ya da bir menü açıkken sayfa arkasında kaymıyor, kapandığında kaydırma normale dönüyor.
+
+hata bildirimi: [https://github.com/crimeofheart/EksiEngelPlus/issues buradan] ya da eksiengelplus@gmail.com (bana mesajla da bildirebilirsiniz).

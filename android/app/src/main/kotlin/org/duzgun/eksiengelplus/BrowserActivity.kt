@@ -68,6 +68,9 @@ class BrowserActivity : AppCompatActivity() {
     private lateinit var bridge: BridgeHost
     private lateinit var loadingCover: TextView
 
+    /** Set by a confirmed sign-out: Ekşi picks the page it lands on, so any one is probed. */
+    private var signingOut = false
+
     /** Latest stored config, so per-request checks do not touch the store. */
     @Volatile private var currentConfig: EksiConfig = EksiConfig()
 
@@ -231,6 +234,7 @@ class BrowserActivity : AppCompatActivity() {
         webRefresh = findViewById(R.id.webRefresh)
         webRefresh.onPullToRefresh { reloadPage() }
         sessionBar = findViewById(R.id.sessionBar)
+        sessionBar.setOnClickListener { onSessionBarTapped() }
         loadingCover = findViewById(R.id.loadingCover)
         resumeBar = findViewById(R.id.resumeBar)
         findViewById<TextView>(R.id.resumeResume).setOnClickListener { resumeOffered() }
@@ -266,7 +270,8 @@ class BrowserActivity : AppCompatActivity() {
             onNavigated = { url: String? ->
                 // Only re-probe on pages that can actually change the session;
                 // every page would mean a network round trip per navigation.
-                if (sessionMonitor.shouldReprobe(url)) {
+                if (signingOut || sessionMonitor.shouldReprobe(url)) {
+                    signingOut = false
                     lifecycleScope.launch { sessionMonitor.refreshNow() }
                 }
                 bridge.pendingFallbackScript?.let { web.evaluateJavascript(it, null) }
@@ -423,7 +428,42 @@ class BrowserActivity : AppCompatActivity() {
             SessionState.LoggedOut -> "giriş yapılmadı — devam etmek için giriş yapın"
             SessionState.Unknown -> "…"
         }
+        // Nothing to do until the first probe has answered.
+        sessionBar.isClickable = state != SessionState.Unknown
         if (state is SessionState.LoggedIn) offerResume() else hideResumeOffer()
+    }
+
+    private fun onSessionBarTapped() {
+        when (val state = sessionMonitor.state.value) {
+            is SessionState.LoggedIn -> confirmSignOut(state.nick)
+            SessionState.LoggedOut -> openSignIn()
+            SessionState.Unknown -> Unit
+        }
+    }
+
+    /** Signed out, the bar is the site's own "giriş" link; /giris where a page has none. */
+    private fun openSignIn() {
+        web.evaluateJavascript(
+            "(function(){var a=document.getElementById('top-login-link');" +
+                "if(a){a.click()}else{location.assign('$base/giris')}})()",
+            null,
+        )
+    }
+
+    /**
+     * Ekşi's sign-out is a plain link, loaded in the WebView that holds the session.
+     * Asked first: a stray touch on the top row would cost a login behind Turnstile.
+     */
+    private fun confirmSignOut(nick: String) {
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.sign_out_title)
+            .setMessage(getString(R.string.sign_out_message, nick))
+            .setPositiveButton(R.string.sign_out_confirm) { _, _ ->
+                signingOut = true
+                web.loadUrl("$base/terk")
+            }
+            .setNegativeButton(R.string.sign_out_cancel, null)
+            .show()
     }
 
     /**

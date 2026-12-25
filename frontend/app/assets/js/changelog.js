@@ -19,6 +19,12 @@
 // the other got the fix -- that is the same release note, and hiding it would
 // make the two clients look like they had diverged.
 export const releaseNotes = {
+  "0.6.7": {
+    app: [
+      "Üstteki giriş durumu yazısına dokununca giriş yapmadıysanız giriş sayfası açılıyor; giriş yaptıysanız onay sorusundan sonra oturum kapatılıyor."
+    ],
+    extension: []
+  },
   "0.6.6": {
     date: "2026-12-04",
     app: [

@@ -51,7 +51,7 @@ class SessionMonitor @Inject constructor(
     internal fun shouldReprobe(url: String?, state: SessionState): Boolean {
         val path = url?.substringAfter("://")?.substringAfter('/')?.substringBefore('?') ?: return false
         if (state !is SessionState.LoggedIn) return true
-        return path.isEmpty() || path.startsWith("giris") || path.startsWith("cikis")
+        return path.isEmpty() || path.startsWith("giris") || path.startsWith("cikis") || path.startsWith("terk")
     }
 
     suspend fun refresh(now: Long = System.currentTimeMillis(), minIntervalMs: Long = 60_000) {

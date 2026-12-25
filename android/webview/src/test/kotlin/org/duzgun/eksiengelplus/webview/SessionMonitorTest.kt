@@ -23,6 +23,7 @@ class SessionMonitorTest {
             "https://eksisozluk.com/giris",
             "https://eksisozluk.com/giris?ReturnUrl=%2f",
             "https://eksisozluk.com/cikis",
+            "https://eksisozluk.com/terk",
         ).forEach {
             assertWithMessage(it).that(monitor.shouldReprobe(it, loggedIn)).isTrue()
         }

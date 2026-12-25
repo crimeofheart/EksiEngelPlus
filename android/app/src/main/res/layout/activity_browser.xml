@@ -11,7 +11,8 @@
         <TextView android:id="@+id/sessionBar"
             android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:padding="6dp" android:textSize="12sp" android:text="…"/>
+            android:padding="6dp" android:textSize="12sp" android:text="…"
+            android:background="?android:attr/selectableItemBackground"/>
 
         <!-- The only way into the lists and the author list. The theme has no
              action bar, so the entry point lives in the layout. -->

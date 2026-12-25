@@ -8,6 +8,10 @@
     <string name="open_settings">ayarlar</string>
     <string name="open_help">yardım</string>
     <string name="resume_cancel">iptal</string>
+    <string name="sign_out_title">çıkış yapılsın mı?</string>
+    <string name="sign_out_message">%s hesabından çıkış yapılacak. devam eden bir işlem varsa tekrar giriş yapana kadar duraklar.</string>
+    <string name="sign_out_confirm">çıkış yap</string>
+    <string name="sign_out_cancel">vazgeç</string>
     <string name="resume_cancelled">duraklatılmış işlem iptal edildi.</string>
     <!-- Shown below Android 13 only; from 13 the system previews every copy itself. -->
     <string name="copied">kopyalandı.</string>

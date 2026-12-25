@@ -12,7 +12,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.appcompat.app.AppCompatActivity
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import org.duzgun.eksiengelplus.ui.PullGuard
 import org.duzgun.eksiengelplus.ui.VerticalSwipeRefreshLayout
 import org.duzgun.eksiengelplus.ui.fitContentInsideSystemBars
 import org.duzgun.eksiengelplus.ui.onPullToRefresh
@@ -62,7 +62,7 @@ class BrowserActivity : AppCompatActivity() {
     private var updateOffered = false
 
     private lateinit var web: WebView
-    private lateinit var webRefresh: SwipeRefreshLayout
+    private lateinit var webRefresh: VerticalSwipeRefreshLayout
     private lateinit var sessionBar: TextView
     private lateinit var resumeBar: android.view.ViewGroup
     private lateinit var bridge: BridgeHost
@@ -233,6 +233,32 @@ class BrowserActivity : AppCompatActivity() {
         web = findViewById(R.id.web)
         webRefresh = findViewById(R.id.webRefresh)
         webRefresh.onPullToRefresh { reloadPage() }
+        webRefresh.pullGuard = object : PullGuard {
+            override fun query(xFraction: Float, yFraction: Float, complete: (Boolean?) -> Unit) {
+                if (!webAlive) {
+                    complete(null)
+                    return
+                }
+                val js = "(function(){try{var g=window.__eksiEngelPullGuard;" +
+                    "if(!g||typeof g.canPullAt!=='function')return null;" +
+                    "return g.canPullAt(($xFraction)*window.innerWidth," +
+                    "($yFraction)*window.innerHeight);" +
+                    "}catch(e){return null;}})()"
+                try {
+                    web.evaluateJavascript(js) { value ->
+                        complete(
+                            when (value) {
+                                "true" -> true
+                                "false" -> false
+                                else -> null
+                            },
+                        )
+                    }
+                } catch (e: Exception) {
+                    complete(null)
+                }
+            }
+        }
         sessionBar = findViewById(R.id.sessionBar)
         sessionBar.setOnClickListener { onSessionBarTapped() }
         loadingCover = findViewById(R.id.loadingCover)

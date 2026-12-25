@@ -45,6 +45,12 @@ object ReleaseNotes {
     )
 
     private val notes: Map<String, VersionNotes> = mapOf(
+        "0.6.8" to VersionNotes(
+            app = listOf(
+                "Uzun bir mesajı okurken yukarı doğru kaydırmak artık sayfayı yenilemiyor.",
+            ),
+            extension = emptyList(),
+        ),
         "0.6.7" to VersionNotes(
             app = listOf(
                 "Üstteki giriş durumu yazısına dokununca giriş yapmadıysanız giriş sayfası açılıyor; giriş yaptıysanız onay sorusundan sonra oturum kapatılıyor.",

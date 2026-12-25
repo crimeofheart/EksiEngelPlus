@@ -19,6 +19,12 @@
 // the other got the fix -- that is the same release note, and hiding it would
 // make the two clients look like they had diverged.
 export const releaseNotes = {
+  "0.6.8": {
+    app: [
+      "Uzun bir mesajı okurken yukarı doğru kaydırmak artık sayfayı yenilemiyor."
+    ],
+    extension: []
+  },
   "0.6.7": {
     date: "2026-12-25",
     app: [

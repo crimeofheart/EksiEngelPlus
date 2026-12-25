@@ -118,7 +118,9 @@ class BridgeHost(
     private var replyProxy: JavaScriptReplyProxy? = null
     private var scriptHandler: ScriptHandler? = null
     private val script: String by lazy {
-        context.assets.open(ASSET).bufferedReader().use { it.readText() }
+        val guard = context.assets.open("pull_guard.js").bufferedReader().use { it.readText() }
+        val bridge = context.assets.open(ASSET).bufferedReader().use { it.readText() }
+        guard + "\n" + bridge
     }
 
     /**

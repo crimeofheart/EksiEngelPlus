@@ -133,7 +133,8 @@ Uygulama Ekşi Sözlük\'ü kendi içinde açar ve sayfadaki menülere kendi mad
 • <b>Entry menüsü</b> — yazarı engelle, favlayanları engelle, takipçilerini engelle.<br>
 • <b>Yazar sayfası</b> — engelle, başlıklarını engelle, takipçilerini engelle.<br>
 • <b>Başlık menüsü</b> — başlıktakileri engelle (son 24 saat veya tümü).<br><br>
-Ayarlarda <b>engellemek yerine sessize al</b> açıksa bu maddeler engelleme yerine sessize alma yapar ve menüdeki yazı da buna göre değişir.
+Ayarlarda <b>engellemek yerine sessize al</b> açıksa bu maddeler engelleme yerine sessize alma yapar ve menüdeki yazı da buna göre değişir.<br><br>
+Uzun bir mesaj gibi kendi içinde kaydırılan bir alanda aşağı doğru sürüklemek o alanı kaydırır; sayfa en üstteyse ve altında kaydırılacak bir şey yoksa sayfa yenilenir.
 ]]></string>
 
     <string name="help_operations_title">İşlem durumu</string>

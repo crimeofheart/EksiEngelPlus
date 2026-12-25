@@ -3,6 +3,15 @@
     "name": "",
     "notes": [
       "[Eklenti] Bu sürümde değişiklik yok.",
+      "[Uygulama] Uzun bir mesajı okurken yukarı doğru kaydırmak artık sayfayı yenilemiyor."
+    ],
+    "pub_date": "2026-12-25",
+    "version": "0.6.8"
+  },
+  {
+    "name": "",
+    "notes": [
+      "[Eklenti] Bu sürümde değişiklik yok.",
       "[Uygulama] Üstteki giriş durumu yazısına dokununca giriş yapmadıysanız giriş sayfası açılıyor; giriş yaptıysanız onay sorusundan sonra oturum kapatılıyor."
     ],
     "pub_date": "2026-12-25",

@@ -20,6 +20,7 @@
 // make the two clients look like they had diverged.
 export const releaseNotes = {
   "0.6.8": {
+    date: "2026-12-25",
     app: [
       "Uzun bir mesajı okurken yukarı doğru kaydırmak artık sayfayı yenilemiyor."
     ],
